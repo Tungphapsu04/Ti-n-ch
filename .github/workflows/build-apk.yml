@@ -28,29 +28,21 @@ steps:
 
   - name: Setup Android SDK
     run: |
-      echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
-      echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> $GITHUB_PATH
+      echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
-      yes | sdkmanager --licenses || true
+      SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
 
-      sdkmanager \
-        "platforms;android-37" \
-        "build-tools;36.0.0"
+      if [ -z "$SDKMANAGER" ]; then
+        echo "Cannot find Android SDK Manager"
+        exit 1
+      fi
+
+      yes | "$SDKMANAGER" --licenses || true
+
+      "$SDKMANAGER" "platforms;android-37" "build-tools;36.0.0"
 
   - name: Setup Gradle
     uses: gradle/actions/setup-gradle@v4
-
-  - name: Create Debug Keystore
-    run: |
-      keytool -genkeypair -v \
-        -keystore debug.keystore \
-        -storepass android \
-        -alias androiddebugkey \
-        -keypass android \
-        -dname "CN=Android Debug,O=Android,C=US" \
-        -keyalg RSA \
-        -keysize 2048 \
-        -validity 10000
 
   - name: Build APK
     run: |
