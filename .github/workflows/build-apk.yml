@@ -1,1 +1,56 @@
-{"name":"QuestChrome APK Builder","on":{"push":{"branches":["main"]},"workflow_dispatch":{}},"permissions":{"contents":"read"},"jobs":{"build":{"runs-on":"ubuntu-latest","env":{"ANDROID_HOME":"/usr/local/lib/android/sdk"},"steps":[{"name":"Checkout","uses":"actions/checkout@v4"},{"name":"Setup JDK 17","uses":"actions/setup-java@v4","with":{"distribution":"temurin","java-version":"17"}},{"name":"Install Android SDK","run":"SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1); test -n "$SDKMANAGER" || exit 1; yes | "$SDKMANAGER" --licenses || true; "$SDKMANAGER" "platforms;android-37" "build-tools;36.0.0""},{"name":"Setup Gradle","uses":"gradle/actions/setup-gradle@v4"},{"name":"Build APK","run":"chmod +x gradlew && ./gradlew --no-daemon assembleDebug"},{"name":"Upload APK","uses":"actions/upload-artifact@v4","with":{"name":"QuestChrome-APK","path":"app/build/outputs/apk/debug/*.apk","if-no-files-found":"error","retention-days":14}}]}}}
+name: Build QuestChrome APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare debug.keystore
+        run: |
+          if [ -f "debug.keystore.base64" ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          elif [ ! -f "debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Upload QuestChrome APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QuestChrome-MetaQuest-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
