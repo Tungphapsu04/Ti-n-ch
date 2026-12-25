@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QuestChrome</string>
+    <string name="new_tab">Thẻ mới</string>
+    <string name="incognito_tab">Ẩn danh</string>
+    <string name="omnibox_hint">Tìm kiếm hoặc nhập địa chỉ web</string>
+    <string name="menu_back">Quay lại</string>
+    <string name="menu_forward">Tiến tới</string>
+    <string name="menu_reload">Tải lại</string>
+    <string name="menu_stop">Dừng tải</string>
+    <string name="menu_home">Trang chủ</string>
+    <string name="menu_bookmarks">Dấu trang</string>
+    <string name="menu_history">Lịch sử</string>
+    <string name="menu_downloads">Tệp đã tải</string>
+    <string name="menu_extensions">Tiện ích</string>
+    <string name="menu_store">Cửa hàng</string>
+    <string name="menu_themes">Chủ đề</string>
+    <string name="menu_settings">Cài đặt</string>
+    <string name="menu_vr_mode">Chế độ VR</string>
+    <string name="menu_devtools">DevTools</string>
+    <string name="menu_find">Tìm trong trang</string>
+</resources>

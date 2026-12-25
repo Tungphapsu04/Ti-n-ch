@@ -1,0 +1,6 @@
+{
+  "name": "QuestChrome",
+  "description": "Trình duyệt web kiểu Chrome PC hỗ trợ chủ đề, tiện ích mở rộng và tối ưu VR cho Meta Quest 3S.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
