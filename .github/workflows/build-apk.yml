@@ -1,59 +1,66 @@
 name: QuestChrome APK Builder
 
 on:
-  push:
-  workflow_dispatch:
+push:
+branches:
+- main
+workflow_dispatch:
 
 permissions:
-  contents: read
+contents: read
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+build:
+runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+env:
+  ANDROID_HOME: /usr/local/lib/android/sdk
 
-      - name: Setup JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+steps:
+  - name: Checkout
+    uses: actions/checkout@v4
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+  - name: Setup JDK 17
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: '17'
 
-      - name: Install Android SDK 37
-        run: |
-          sdkmanager "platforms;android-37" "build-tools;36.0.0"
+  - name: Setup Android SDK
+    run: |
+      echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
+      echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> $GITHUB_PATH
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      yes | sdkmanager --licenses || true
 
-      - name: Create Debug Keystore
-        run: |
-          if [ ! -f debug.keystore ]; then
-            keytool -genkeypair -v \
-              -keystore debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -dname "CN=Android Debug,O=Android,C=US" \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000
-          fi
+      sdkmanager \
+        "platforms;android-37" \
+        "build-tools;36.0.0"
 
-      - name: Build APK
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+  - name: Setup Gradle
+    uses: gradle/actions/setup-gradle@v4
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: QuestChrome-APK
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
+  - name: Create Debug Keystore
+    run: |
+      keytool -genkeypair -v \
+        -keystore debug.keystore \
+        -storepass android \
+        -alias androiddebugkey \
+        -keypass android \
+        -dname "CN=Android Debug,O=Android,C=US" \
+        -keyalg RSA \
+        -keysize 2048 \
+        -validity 10000
+
+  - name: Build APK
+    run: |
+      chmod +x gradlew
+      ./gradlew --no-daemon assembleDebug
+
+  - name: Upload APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: QuestChrome-APK
+      path: app/build/outputs/apk/debug/*.apk
+      if-no-files-found: error
+      retention-days: 14
